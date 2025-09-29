@@ -1,0 +1,322 @@
+!DOCTYPE html
+html lang=es
+head
+    meta charset=UTF-8
+    meta name=viewport content=width=device-width, initial-scale=1.0
+    titleCajas de Fútbol - Juego de Cartastitle
+    script src=httpscdn.tailwindcss.comscript
+    style
+        body {
+            box-sizing border-box;
+        }
+        
+        .card-flip {
+            perspective 1000px;
+        }
+        
+        .card-inner {
+            transition transform 0.6s;
+            transform-style preserve-3d;
+        }
+        
+        .card-flip.flipped .card-inner {
+            transform rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            backface-visibility hidden;
+        }
+        
+        .card-back {
+            transform rotateY(180deg);
+        }
+        
+        .rarity-common { border-color #9CA3AF; }
+        .rarity-rare { border-color #3B82F6; }
+        .rarity-epic { border-color #8B5CF6; }
+        .rarity-legendary { border-color #F59E0B; }
+        
+        .pack-animation {
+            animation packOpen 0.8s ease-out;
+        }
+        
+        @keyframes packOpen {
+            0% { transform scale(1) rotateY(0deg); }
+            50% { transform scale(1.1) rotateY(10deg); }
+            100% { transform scale(1) rotateY(0deg); }
+        }
+    style
+head
+body class=bg-gradient-to-br from-green-400 via-blue-500 to-purple-600 min-h-screen p-4
+    div class=max-w-6xl mx-auto
+        !-- Header --
+        div class=text-center mb-8
+            h1 class=text-4xl font-bold text-white mb-2⚽ Cajas de Fútbol ⚽h1
+            p class=text-xl text-white90¡Abre cajas y descubre camisetas legendarias!p
+            div class=mt-4 bg-white20 backdrop-blur-sm rounded-lg p-4 inline-block
+                span class=text-white font-semibold💰 Monedas span
+                span id=coins class=text-yellow-300 font-bold text-xl1000span
+            div
+        div
+
+        !-- Tienda de Cajas --
+        div class=grid mdgrid-cols-3 gap-6 mb-8
+            !-- Caja Básica --
+            div class=bg-white10 backdrop-blur-sm rounded-xl p-6 text-center border-2 border-gray-400
+                div class=text-6xl mb-4📦div
+                h3 class=text-xl font-bold text-white mb-2Caja Básicah3
+                p class=text-white80 mb-4Camisetas comunes y algunas rarasp
+                div class=text-yellow-300 font-bold text-lg mb-4💰 100 monedasdiv
+                button onclick=openPack('basic') class=bg-gray-600 hoverbg-gray-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors
+                    Comprar
+                button
+            div
+
+            !-- Caja Premium --
+            div class=bg-white10 backdrop-blur-sm rounded-xl p-6 text-center border-2 border-blue-400
+                div class=text-6xl mb-4🎁div
+                h3 class=text-xl font-bold text-white mb-2Caja Premiumh3
+                p class=text-white80 mb-4Mayor chance de épicasp
+                div class=text-yellow-300 font-bold text-lg mb-4💰 250 monedasdiv
+                button onclick=openPack('premium') class=bg-blue-600 hoverbg-blue-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors
+                    Comprar
+                button
+            div
+
+            !-- Caja Legendaria --
+            div class=bg-white10 backdrop-blur-sm rounded-xl p-6 text-center border-2 border-yellow-400
+                div class=text-6xl mb-4👑div
+                h3 class=text-xl font-bold text-white mb-2Caja Legendariah3
+                p class=text-white80 mb-4¡Garantizada épica o legendaria!p
+                div class=text-yellow-300 font-bold text-lg mb-4💰 500 monedasdiv
+                button onclick=openPack('legendary') class=bg-yellow-600 hoverbg-yellow-700 text-white px-6 py-2 rounded-lg font-semibold transition-colors
+                    Comprar
+                button
+            div
+        div
+
+        !-- Área de Cartas Obtenidas --
+        div id=cardsArea class=hidden mb-8
+            h2 class=text-2xl font-bold text-white text-center mb-6¡Tus nuevas camisetas!h2
+            div id=cardsContainer class=grid grid-cols-2 mdgrid-cols-3 lggrid-cols-5 gap-4
+            div
+            div class=text-center mt-6
+                button onclick=clearCards() class=bg-red-600 hoverbg-red-700 text-white px-6 py-2 rounded-lg font-semibold
+                    Limpiar
+                button
+            div
+        div
+
+        !-- Colección --
+        div class=bg-white10 backdrop-blur-sm rounded-xl p-6
+            h2 class=text-2xl font-bold text-white text-center mb-6Tu Colecciónh2
+            div id=collection class=grid grid-cols-2 mdgrid-cols-4 lggrid-cols-6 gap-3
+                !-- Las cartas de la colección aparecerán aquí --
+            div
+        div
+    div
+
+    script
+        let coins = 1000;
+        let collection = [];
+        
+        const jerseys = {
+            common [
+                { name Real Madrid Local, team Real Madrid, year 2023, rarity common, emoji ⚪ },
+                { name Barcelona Local, team Barcelona, year 2023, rarity common, emoji 🔵 },
+                { name Manchester United, team Man United, year 2023, rarity common, emoji 🔴 },
+                { name Bayern Munich, team Bayern, year 2023, rarity common, emoji 🔴 },
+                { name PSG Local, team PSG, year 2023, rarity common, emoji 🔵 },
+                { name Liverpool Local, team Liverpool, year 2023, rarity common, emoji 🔴 }
+            ],
+            rare [
+                { name Brasil 2002, team Brasil, year 2002, rarity rare, emoji 💛 },
+                { name Argentina 1986, team Argentina, year 1986, rarity rare, emoji 🔵 },
+                { name Milan Retro, team AC Milan, year 1990, rarity rare, emoji 🔴 },
+                { name Arsenal Invencibles, team Arsenal, year 2004, rarity rare, emoji 🔴 },
+                { name Chelsea 2012, team Chelsea, year 2012, rarity rare, emoji 🔵 }
+            ],
+            epic [
+                { name Pelé Santos, team Santos, year 1970, rarity epic, emoji ⚪ },
+                { name Maradona Napoli, team Napoli, year 1987, rarity epic, emoji 🔵 },
+                { name Ronaldinho Barça, team Barcelona, year 2005, rarity epic, emoji 🔵 },
+                { name Zidane Francia, team Francia, year 1998, rarity epic, emoji 🔵 }
+            ],
+            legendary [
+                { name Messi Argentina WC, team Argentina, year 2022, rarity legendary, emoji 🏆 },
+                { name Ronaldo Brasil, team Brasil, year 2002, rarity legendary, emoji 🏆 },
+                { name Cruyff Holanda, team Holanda, year 1974, rarity legendary, emoji 🏆 }
+            ]
+        };
+
+        function updateCoins() {
+            document.getElementById('coins').textContent = coins;
+        }
+
+        function getRandomCard(packType) {
+            let rarityChances;
+            
+            switch(packType) {
+                case 'basic'
+                    rarityChances = { common 70, rare 25, epic 4, legendary 1 };
+                    break;
+                case 'premium'
+                    rarityChances = { common 40, rare 40, epic 18, legendary 2 };
+                    break;
+                case 'legendary'
+                    rarityChances = { common 0, rare 30, epic 50, legendary 20 };
+                    break;
+            }
+            
+            const random = Math.random()  100;
+            let rarity;
+            
+            if (random  rarityChances.legendary) rarity = 'legendary';
+            else if (random  rarityChances.legendary + rarityChances.epic) rarity = 'epic';
+            else if (random  rarityChances.legendary + rarityChances.epic + rarityChances.rare) rarity = 'rare';
+            else rarity = 'common';
+            
+            const rarityCards = jerseys[rarity];
+            return rarityCards[Math.floor(Math.random()  rarityCards.length)];
+        }
+
+        function openPack(packType) {
+            const costs = { basic 100, premium 250, legendary 500 };
+            const cost = costs[packType];
+            
+            if (coins  cost) {
+                alert('¡No tienes suficientes monedas!');
+                return;
+            }
+            
+            coins -= cost;
+            updateCoins();
+            
+            const cardsCount = packType === 'legendary'  5  packType === 'premium'  4  3;
+            const newCards = [];
+            
+            for (let i = 0; i  cardsCount; i++) {
+                newCards.push(getRandomCard(packType));
+            }
+            
+            displayCards(newCards);
+            addToCollection(newCards);
+        }
+
+        function displayCards(cards) {
+            const cardsArea = document.getElementById('cardsArea');
+            const cardsContainer = document.getElementById('cardsContainer');
+            
+            cardsContainer.innerHTML = '';
+            
+            cards.forEach((card, index) = {
+                setTimeout(() = {
+                    const cardElement = createCardElement(card, true);
+                    cardsContainer.appendChild(cardElement);
+                }, index  200);
+            });
+            
+            cardsArea.classList.remove('hidden');
+        }
+
+        function createCardElement(card, isNew = false) {
+            const cardDiv = document.createElement('div');
+            cardDiv.className = `card-flip ${isNew  'pack-animation'  ''} cursor-pointer`;
+            
+            const rarityColors = {
+                common 'border-gray-400 bg-gray-100',
+                rare 'border-blue-400 bg-blue-100',
+                epic 'border-purple-400 bg-purple-100',
+                legendary 'border-yellow-400 bg-yellow-100'
+            };
+            
+            cardDiv.innerHTML = `
+                div class=card-inner relative w-full h-48
+                    div class=card-front absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-700 rounded-lg border-2 border-white flex items-center justify-center
+                        div class=text-white text-center
+                            div class=text-4xl mb-2⚽div
+                            div class=font-boldCARTAdiv
+                        div
+                    div
+                    div class=card-back absolute inset-0 ${rarityColors[card.rarity]} rounded-lg border-2 rarity-${card.rarity} p-3 flex flex-col justify-between
+                        div class=text-center
+                            div class=text-3xl mb-2${card.emoji}div
+                            div class=font-bold text-sm text-gray-800${card.name}div
+                            div class=text-xs text-gray-600${card.team}div
+                            div class=text-xs text-gray-500${card.year}div
+                        div
+                        div class=text-center
+                            span class=px-2 py-1 rounded text-xs font-bold ${
+                                card.rarity === 'legendary'  'bg-yellow-500 text-white' 
+                                card.rarity === 'epic'  'bg-purple-500 text-white' 
+                                card.rarity === 'rare'  'bg-blue-500 text-white' 
+                                'bg-gray-500 text-white'
+                            }
+                                ${card.rarity.toUpperCase()}
+                            span
+                        div
+                    div
+                div
+            `;
+            
+            if (isNew) {
+                setTimeout(() = {
+                    cardDiv.classList.add('flipped');
+                }, 500);
+            }
+            
+            cardDiv.addEventListener('click', () = {
+                cardDiv.classList.toggle('flipped');
+            });
+            
+            return cardDiv;
+        }
+
+        function addToCollection(cards) {
+            cards.forEach(card = {
+                const existingCard = collection.find(c = 
+                    c.name === card.name && c.team === card.team && c.year === card.year
+                );
+                
+                if (existingCard) {
+                    existingCard.count = (existingCard.count  1) + 1;
+                } else {
+                    collection.push({...card, count 1});
+                }
+            });
+            
+            updateCollection();
+        }
+
+        function updateCollection() {
+            const collectionDiv = document.getElementById('collection');
+            collectionDiv.innerHTML = '';
+            
+            collection.forEach(card = {
+                const cardElement = createCardElement(card);
+                cardElement.classList.add('flipped');
+                
+                if (card.count  1) {
+                    const countBadge = document.createElement('div');
+                    countBadge.className = 'absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs font-bold';
+                    countBadge.textContent = card.count;
+                    cardElement.style.position = 'relative';
+                    cardElement.appendChild(countBadge);
+                }
+                
+                collectionDiv.appendChild(cardElement);
+            });
+        }
+
+        function clearCards() {
+            document.getElementById('cardsArea').classList.add('hidden');
+        }
+
+         Agregar monedas cada 10 segundos
+        setInterval(() = {
+            coins += 50;
+            updateCoins();
+        }, 10000);
+    script
+script(function(){function c(){var b=a.contentDocumenta.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML=window.__CF$cv$params={r'986b3eee229b116d',t'MTc1OTE0NjQ0Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='cdn-cgichallenge-platformscriptsjsdmain.js';document.getElementsByTagName('head')[0].appendChild(a);;b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechangefunction(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();scriptbody
+html
